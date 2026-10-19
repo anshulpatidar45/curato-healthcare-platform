@@ -1,0 +1,30 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap');
+
+@import "tailwindcss";
+
+*{
+    font-family: Outfit;
+}
+
+@theme{
+    --color-primary:#5F6FFF
+}
+/* apply to only active class */
+.active hr{
+    @apply block
+}
+
+/* to hide the scrollbar of SpecialityMenu file */
+::-webkit-scrollbar{
+    @apply hidden
+}
+
+@utility grid-cols-auto {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+}
+
+@media (max-width:740px) {
+    .active p{
+        @apply text-white bg-primary
+    }
+}
