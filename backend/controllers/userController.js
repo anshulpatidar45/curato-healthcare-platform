@@ -154,43 +154,37 @@ const bookAppointment = async (req, res) => {
 
         if (!docData.available) {
             return res.json({ success: false, message: 'Doctor not available' })
-        }
+        } 
 
-        let slots_booked = docData.slots_booked
-        if (slots_booked[slotDate]) {
-            if (slots_booked[slotDate].includes(slotTime)) {
-                return res.json({ success: false, message: 'Doctor not available' })
+        // ATOMIC UPDATE: Only push if slotTime doesn't already exist in that specific date's array
+        const updateResult = await doctorModel.updateOne(
+            { 
+                _id: docId, 
+                [`slots_booked.${slotDate}`]: { $ne: slotTime } 
+            },
+            { 
+                $push: { [`slots_booked.${slotDate}`]: slotTime } 
             }
-            else {
-                slots_booked[slotDate].push(slotTime)
-            }
-        }
-        else {
-            slots_booked[slotDate] = []
-            slots_booked[slotDate].push(slotTime)
-        }
+        );
 
-        const userData = await userModel.findById(userId).select('-password')
-
-        const docInfo = docData.toObject()
-        delete docInfo.slots_booked
+        // If modifiedCount is 0, another concurrent request grabbed the slot first
+        if (updateResult.modifiedCount === 0) {
+            return res.json({ success: false, message: 'Slot just became unavailable' });
+        } 
 
         const appointmentData = {
             userId,
             docId,
             slotDate,
             slotTime,
-            userData,
-            docData,
+            // userData,
+            // docData,
             amount: docData.fee,
             date: Date.now()
         }
         const newAppointment = new appointmentModel(appointmentData)
 
-        await newAppointment.save()
-
-        // save new slots data in docData
-        await doctorModel.findByIdAndUpdate(docId, { slots_booked })
+        await newAppointment.save() 
 
         return res.json({ success: true, message: 'Appointment Booked' })
 

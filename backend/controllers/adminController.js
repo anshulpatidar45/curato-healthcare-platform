@@ -49,7 +49,7 @@ const addDoctor = async (req,res)=>{
         const doctorData = {
             name,
             email,
-            password,
+            // password,
             image : imageUrl,
             password : hashedPassword,
             speciality,
@@ -80,7 +80,7 @@ const loginAdmin = async (req,res)=>{
     try {
         const {email,password} = req.body ;
         if(email===process.env.ADMIN_EMAIL && password===process.env.ADMIN_PASSWORD){
-            const token = jwt.sign(email+password,process.env.JWT_SECRET)
+            const token = jwt.sign(email+password,process.env.JWT_SECRET,{expiresIn:process.env.JWT_EXPIRE})
             res.json({success:true,token})
         }
         else{
