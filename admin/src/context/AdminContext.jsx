@@ -15,7 +15,7 @@ const AdminContextProvider = (props) => {
 
     const getAllDoctors = async ()=>{
         try {
-            const { data } = await axios.get(backendUrl+'/api/admin/all-doctors',{},{headers:{aToken:aToken}})
+            const { data } = await axios.get(backendUrl+'/api/admin/all-doctors',{headers:{aToken:aToken}})
             if(data.success){
                 setDoctors(data.doctors)
                 // console.log(data.doctors);
