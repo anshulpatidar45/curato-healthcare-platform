@@ -11,7 +11,7 @@ const authAdmin = async (req, res, next) => {
 
         const decodedToken = jwt.verify(atoken, process.env.JWT_SECRET)
 
-        if (decodedToken !== process.env.ADMIN_EMAIL) {
+        if (decodedToken.email !== process.env.ADMIN_EMAIL) {
             return res.json({ success: false, message: 'Not Authorised, Login again' })
         }
         next()
