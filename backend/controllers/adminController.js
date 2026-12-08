@@ -80,7 +80,7 @@ const loginAdmin = async (req,res)=>{
     try {
         const {email,password} = req.body ;
         if(email===process.env.ADMIN_EMAIL && password===process.env.ADMIN_PASSWORD){
-            const token = jwt.sign(email+password,process.env.JWT_SECRET,{expiresIn:process.env.JWT_EXPIRE})
+            const token = jwt.sign({email},process.env.JWT_SECRET,{expiresIn:process.env.JWT_EXPIRE || '1d'})
             res.json({success:true,token})
         }
         else{
